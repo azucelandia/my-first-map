@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>My First Map Markers</title>
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+    img {
+      width: 200px;
+    }
+
+    #map {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+  <script>
+    mapboxgl.accessToken = 'pk.eyJ1IjoiYTJ1NmUxeSIsImEiOiJjbWc1bmkwcDIwNDVwMmtweWs1OW9ieDA1In0.2J7H7YOTFBGccBfew4m99w';
+    const map = new mapboxgl.Map({
+      container: 'map',
+      // Choose from Mapbox's core styles, or make your own style with Mapbox Studio
+      style: 'mapbox://styles/mapbox/outdoors-v12',
+      center: [137.21376569238947, 36.699022376154744],
+      zoom: 2
+    });
+
+    map.on('load', () => {
+      map.addSource('my-places', {
+        'type': 'geojson',
+        'data': {
+          'type': 'FeatureCollection',
+          'features': [
+            {
+              'type': 'Feature',
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [137.21376569238947, 36.699022376154744],
+              },
+              "properties": {
+                'name': "my first popup",
+                'description': "I went camping here",
+                'image':" ",
+              }
+            },
+            {
+              'type': 'Feature',
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [126.95280897315256,37.553803261600144],
+              },
+              "properties": {
+                'name': "my 2nd popup",
+                'description': "I went skiing here",
+                 'image':" ",
+              }
+            },
+            {
+              'type': 'Feature',
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [104.18828914530134, 34.77727419660073 ],
+                
+              },
+              "properties": {
+                'name': "my 3rd popup",
+                'description': "I went hiking here",
+                 'image':" ",
+              }
+            }
+          ]
+        }
+      });
+
+      map.addLayer({
+        'id': 'my-places',
+        'type': 'circle',
+        'source': 'my-places',
+        'paint': {
+          'circle-radius': 6,
+          'circle-color': '#B42222'
+        },
+        'filter': ['==', '$type', 'Point']
+      });
+    });
+
+    map.addInteraction('popup', {
+      type: 'click',
+      target: { layerId: 'my-places' },
+      handler: (e) => {
+        // Copy coordinates array.
+        const coordinates = e.feature.geometry.coordinates.slice();
+        const name = e.feature.properties.name;
+        const description = e.feature.properties.description;
+        const image = e.feature.properties.image;
+
+        new mapboxgl.Popup()
+          .setLngLat(coordinates)
+          .setHTML("<img src =' " + image  + " '><br><strong>" + name + "</strong><br/>"+description)
+          .addTo(map);
+      }
+    });
+
+  </script>
+
+</body>
+
+</html>
